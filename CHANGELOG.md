@@ -1,5 +1,17 @@
 **Init Log at v1.0.5.......**
 
+# 2.0.5
+
+- Fixed inconsistencies in the `showDelimiters` option affecting the `toSentence` and `toSubSentence` method.
+- Aliased `showDelimeters` to `showDelimiters` for backward compatibility, spelling corrected across codebase.
+- Aliased `addToExceptions` to `addExceptions` for consistency.
+- Fixed bug with `actOnEnclosers` on `toSubSentence`, advanced enclosers extractor enforced.
+- A few helper functions optimized.
+- Resolved all inconsistencies of exceptions; null value issue with `useExceptions`, strings causing false fatal error and producing unintended exceptions (literal characters) for both `addExceptions` and `useExceptions`.
+- Tweaked the correct method.
+- `toParagraph` method enforces use of the `correct` option.
+- `README.md` synced with changes.
+
 # v2.0.4
 
 - Critical crash on quotes with delimiters fixed.

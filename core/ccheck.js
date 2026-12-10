@@ -10,11 +10,13 @@ const constructorCheck = function (args) {
   }
   if (this.options) {
     const {
+      addExceptions,
       addToExceptions,
       useExceptions,
+      showDelimiters,
       showDelimeters,
-      lowcase,
       lowercase,
+      lowcase,
       actOnEnclosers,
       correct,
       gravity,
@@ -27,12 +29,29 @@ const constructorCheck = function (args) {
     const ca2 = `option of the Kingchop instance`;
     const c = `Required value is null or a string with values or an array with values`;
     const c2 = `Required value is true or false`;
+
+    if (
+      addExceptions !== undefined &&
+      !(
+        Array.isArray(addExceptions) ||
+        addExceptions === null ||
+        typeof addExceptions === "string"
+      )
+    ) {
+      const idT = "in the addExceptions";
+      this.errGen(
+        ec,
+        r,
+        `${ca} "${addExceptions}" (${typeof addExceptions}), ${idT} ${ca2}`,
+        c,
+      );
+    }
     if (
       addToExceptions !== undefined &&
       !(
         Array.isArray(addToExceptions) ||
         addToExceptions === null ||
-        addToExceptions === (typeof addToExceptions === "string")
+        typeof addToExceptions === "string"
       )
     ) {
       const idT = "in the addToExceptions";
@@ -48,7 +67,7 @@ const constructorCheck = function (args) {
       !(
         Array.isArray(useExceptions) ||
         useExceptions === null ||
-        useExceptions === (typeof useExceptions === "string")
+        typeof useExceptions === "string"
       )
     ) {
       const idT = "in the useExceptions";
@@ -57,6 +76,18 @@ const constructorCheck = function (args) {
         r,
         `${ca} "${useExceptions}" (${typeof useExceptions}), ${idT} ${ca2}`,
         c,
+      );
+    }
+    if (
+      showDelimiters !== undefined &&
+      !(showDelimiters === true || showDelimiters === false)
+    ) {
+      const idT = "in the showDelimiters";
+      this.errGen(
+        ec,
+        r,
+        `${ca} "${showDelimiters}" (${typeof showDelimiters}), ${idT} ${ca2}`,
+        c2,
       );
     }
     if (
@@ -71,15 +102,6 @@ const constructorCheck = function (args) {
         c2,
       );
     }
-    if (lowcase !== undefined && !(lowcase === true || lowcase === false)) {
-      const idT = "in the lowcase";
-      this.errGen(
-        ec,
-        r,
-        `${ca} "${lowcase}" (${typeof lowcase}), ${idT} ${ca2}`,
-        c2,
-      );
-    }
     if (
       lowercase !== undefined &&
       !(lowercase === true || lowercase === false)
@@ -89,6 +111,15 @@ const constructorCheck = function (args) {
         ec,
         r,
         `${ca} "${lowercase}" (${typeof lowercase}), ${idT} ${ca2}`,
+        c2,
+      );
+    }
+    if (lowcase !== undefined && !(lowcase === true || lowcase === false)) {
+      const idT = "in the lowcase";
+      this.errGen(
+        ec,
+        r,
+        `${ca} "${lowcase}" (${typeof lowcase}), ${idT} ${ca2}`,
         c2,
       );
     }

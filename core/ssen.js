@@ -1,4 +1,8 @@
-const { hRefine, hEscaper } = require("../utils/helper");
+const {
+  hRefine,
+  hEscaper,
+  hAdvancedEnclosersExtract,
+} = require("../utils/helper");
 
 const toSubSentence = function (text = "") {
   let status = false;
@@ -12,88 +16,147 @@ const toSubSentence = function (text = "") {
   const processSubSentenceTokens = (text) => {
     const stepsRes = {};
     // ADD TRAILING DELIMITERS FINDER TOO
-    let textState, escapeValue;
-    const nativeDeli = /([:;,])+|(\s[-—·]+)/g;
-    const enclosersDeli = this.enclosersStyle();
-    const subIdenti = "§§§§§§§§§§§↑↑↑↑↑←@→↑↑↑↑↑§§§§§§§§§§§";
-    textState = hEscaper(text, subIdenti, "begin"); //Escapes subIdenti if found in text.
-    if (textState.status === false) textState = false;
-    else {
-      text = textState.text;
-      escapeValue = textState.escaper;
+    const sSenDelimitersReg = /([:;,])+|(\s[-—·]+)/g;
+    const senDelimitersInQuotesReg = /(\.+|\!+|\?+)\s*(”|")$/g; // Matches trailing sentence-ending punctuation (. ! ?) inside a closing double quote (" or ”) at the end of the string
+    const enclosersReg = this.enclosersStyle();
+    const maskIdenti = "&∆×§§§§§§§§§§§§§§@@§§§§§§§§§§§§§§§§×∆&";
+    const splitIdenti = "§§§§§§§§§§§↑↑↑↑↑←@→↑↑↑↑↑§§§§§§§§§§§";
+
+    let maskIdentiTextState,
+      splitIdentiTextState,
+      maskIdentiEscapeValue,
+      splitIdentiEscapeValue;
+    const masterState = [];
+
+    function storeState(match, startIndex) {
+      const index = text.indexOf(match, startIndex);
+      startIndex = index + match.length;
+      masterState.push([match, index]);
+      return startIndex;
     }
-    const step1 = (input) => {
-      let textChoice = input || text;
-      const m1 = nativeDeli.test(textChoice);
-      if (m1) {
-        if (this.showDelimeters)
-          textChoice = textChoice.replace(
-            nativeDeli,
-            (match) => match + subIdenti,
-          );
-        else textChoice = textChoice.replace(nativeDeli, (match) => subIdenti);
-      }
-      stepsRes.m1 = m1;
-      return textChoice;
-    };
 
-    const step2 = () => {
-      const m2 = enclosersDeli.test(text);
-      if (m2) {
-        const enclosersMatch = text.match(enclosersDeli);
-        if (this.actOnEnclosers === false)
-          text = text.replace(
-            enclosersDeli,
-            (match) => subIdenti + match + subIdenti,
-          );
+    const section1 = () => {
+      //escape layer; for maskIdenti that may be found in text
+      const step1 = (() => {
+        maskIdentiTextState = hEscaper(text, maskIdenti, "begin"); //Escapes maskIdenti if found in text.
+        if (maskIdentiTextState.status === false) maskIdentiTextState = false;
         else {
-          const enclosersMatchTwin = enclosersMatch.map((v) => step1(v));
-          enclosersMatch.map(
-            (v, i) => (text = text.replace(v, enclosersMatchTwin[i])),
-          );
-        }
-        stepsRes.m2 = m2;
-      }
-    };
-
-    const step3 = () => {
-      //this removes unnecessary subIdenti
-      const pass = stepsRes.m2; //m2 creates the mess, so...
-      if (pass) {
-        const modRegHelp = new RegExp(
-          `${subIdenti}(?=${nativeDeli.toString().slice(1, -2)})`,
-          "g",
-        );
-        if (modRegHelp) text = text.replace(modRegHelp, "");
-      }
-    };
-
-    const step4 = () => {
-      const m4 = stepsRes.m1 || stepsRes.m2;
-      const inStep1 = (() => {
-        if (m4) {
-          text = text.split(subIdenti);
-          stepsRes.m4 = m4;
+          text = maskIdentiTextState.text;
+          maskIdentiEscapeValue = maskIdentiTextState.escaper;
         }
       })();
-      const inStep2 = (() =>
-        textState
-          ? (text = hEscaper(text, escapeValue, "end").text)
-          : void 0)();
+      const step2 = (() => {
+        splitIdentiTextState = hEscaper(text, splitIdenti, "begin"); //Escapes splitIdenti if found in text.
+        if (splitIdentiTextState.status === false) splitIdentiTextState = false;
+        else {
+          text = splitIdentiTextState.text;
+          splitIdentiEscapeValue = splitIdentiTextState.escaper;
+        }
+      })();
+    }; //escape layer
+
+    const section2 = () => {
+      //masking level
+      if (enclosersReg.test(text) && this.actOnEnclosers === false) {
+        let startIndex = 0;
+        const extractedEnclosers = hAdvancedEnclosersExtract(text);
+        if (extractedEnclosers) {
+          extractedEnclosers.map((v) => {
+            startIndex = storeState(v, startIndex);
+            text = text.replace(v, splitIdenti + maskIdenti + splitIdenti); //Replacing the extractedEnclosers with maskIdenti here. //we would split on this identifier in section3. Early split identifications.
+          });
+          //if ran, proceed to run the other, below.  if fail, other runs regardless.
+          //all enclosers found here have now been masked
+          //sooo, setting startIndex back to zero
+          startIndex = 0;
+        }
+
+        //default encloser search
+        text = text.replace(enclosersReg, (match) => {
+          let identiCopy = maskIdenti;
+          if (match.endsWith('"') || match.endsWith("”")) {
+            senDelimitersInQuotesReg.lastIndex = 0; //reset regex state for correct testing
+            if (senDelimitersInQuotesReg.test(match)) {
+              identiCopy = maskIdenti + splitIdenti; //we would split on this identifier in section3. Early split identifications.
+            }
+          }
+          startIndex = storeState(match, startIndex);
+          return identiCopy;
+        });
+      }
+
+      //this removes unnecessary subIdenti e.g "(zombie virus), but was spreading slowly." The enclosers are highlighted and split boundaries placed, in front and end, so it may split into: ["(zombie virus)", "," , "but was spreading slowly."].
+      //above fns creates the mess, so...
+      const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      const delimiterSource = sSenDelimitersReg.source;
+      const modHelpReg = new RegExp(
+        `${escapeRegExp(splitIdenti)}(?=${delimiterSource})`,
+        "g",
+      );
+
+      text = text.replace(modHelpReg, "");
     };
 
+    const section3 = () => {
+      //split layer
+      const step1 = (() => {
+        const m1 = sSenDelimitersReg.test(text);
+        if (this.showDelimiters === true) {
+          if (m1)
+            text = text.replace(
+              sSenDelimitersReg,
+              (match) => hRefine(match) + splitIdenti,
+            );
+          text = text.split(splitIdenti); //split on the identifier. Put here because there may be a splitIdenti from elsewhere not only for sSenDelimitersReg. If no split an array of full text is returned
+        } else {
+          if (m1) text = text.replace(sSenDelimitersReg, splitIdenti);
+          text = text.split(splitIdenti); //split on the identifier. Put here because there may be a splitIdenti from elsewhere not only for sSenDelimitersReg. If no split an array of full text is returned
+        }
+        text = hRefine(text); // clean up
+        stepsRes.m1 = m1;
+      })();
+    }; //split layer
+
+    const section4 = () => {
+      //decyrption layer
+      if (masterState.length !== 0) {
+        masterState.sort((a, b) => a[1] - b[1]); //arrange based on index number (ascending order)
+        for (let i = 0; i < text.length; i++) {
+          //after split layer text is now array regardless of a split or not
+          const encryptMatch = text[i].match(new RegExp(maskIdenti, "g"));
+          if (!encryptMatch) continue;
+          for (let j = 0; j < encryptMatch.length; j++)
+            text[i] = text[i].replace(maskIdenti, masterState.shift()[0]);
+        }
+      }
+    }; //decryption layer
+
+    const section5 = () => {
+      //unescaped layer
+      const step1 = (() =>
+        maskIdentiTextState
+          ? (text = hEscaper(text, maskIdentiEscapeValue, "end").text)
+          : void 0)();
+      const step2 = (() =>
+        splitIdentiTextState
+          ? (text = hEscaper(text, splitIdentiEscapeValue, "end").text)
+          : void 0)();
+    }; //unescape layer
+
     (() => {
-      text = step1(text);
-      step2();
-      step3();
-      step4();
+      section1();
+      section2();
+      section3();
+      section4();
+      section5();
     })();
-    return { value: text, status: stepsRes.m4 };
+    return { value: text, status: stepsRes.m1 };
     //we break on :|;|,|""|''|``|()|“”|„„|«»|‘’|‚‚|‹›|′′|″″|{}|[]|||
-    //UPHEADEND
-  };
+  }; //UPHEADEND
+
   (() => {
-    const para = this.passParaCore(text);
+    const para = this.passParaCore(text, true);
     text = para.value;
     const paraStat = para.status;
     statusLog.push(paraStat);
@@ -113,12 +176,6 @@ const toSubSentence = function (text = "") {
   })();
 
   status = statusLog.some((v) => v === true);
-  /* ⛓️   if (this.actOnEnclosers) { //change to === false
-          console.log(text, 'entry into attachEnc')
-          const textPress = this.attachEnc(text, status)
-          text = textPress.text
-          status = textPress.status
-        }*/
   return this.returnMan(text, status);
 };
 

@@ -2,7 +2,7 @@ const { hNextValueFn } = require("../utils/helper");
 
 const gravityFn = function (text, num) {
   let isNowBackToString = false;
-  if (typeof text === "string") return { value: text, stat: isNowBackToString }; //operations were not done on the text
+  if (typeof text === "string") return { value: text, status: false }; //operations were not done on the text, returning false.
   //  const len = text.length
   const totalLen = text.reduce((acc, val) => {
     return acc + val.length;
@@ -55,7 +55,7 @@ const gravityFn = function (text, num) {
       }
     }
   }
-  return { value: text, stat: isNowBackToString ? false : true }; // false here means not a string, which means success.
+  return { value: text, status: isNowBackToString ? false : true }; // false here means not a string, which means success.
 };
 
 module.exports = gravityFn;

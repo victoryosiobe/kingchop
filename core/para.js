@@ -5,7 +5,8 @@ const toParagraph = function (text = "") {
   text = para.value;
   const paraStat = para.status;
   if (paraStat) {
-    text = text.map((value) => this.publicMethods(value, "correctText")); //correct text from here
+    if (this.correct)
+      text = text.map((value) => this.publicMethods(value, "correctText")); //correct text from here
     text = hRefine(text);
     status = true;
   }

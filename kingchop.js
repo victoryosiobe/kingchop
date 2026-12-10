@@ -14,10 +14,10 @@ const {
 
 class Kingchop {
   constructor(options) {
-    this.showDelimeters = true;
+    this.showDelimiters = true;
     this.lowcase = false;
     this.addExcepts = null;
-    this.useExceptions = null;
+    this.useExceptions = undefined;
     this.actOnEnclosers = false;
     this.correct = true;
     this.gravity = true;
@@ -27,8 +27,10 @@ class Kingchop {
     else this.constructorCheck(arguments);
     if (this.options) {
       const {
+        addExceptions,
         addToExceptions,
         useExceptions,
+        showDelimiters,
         showDelimeters,
         lowercase,
         lowcase,
@@ -37,10 +39,13 @@ class Kingchop {
         gravity,
         returnStatus,
       } = this.options;
-      if (addToExceptions) this.addExcepts = addToExceptions;
-      if (useExceptions) this.useExceptions = useExceptions;
-      if (showDelimeters === false) this.showDelimeters = showDelimeters;
-      if (lowcase ?? lowercase) this.lowcase = lowcase ?? lowercase; //supports alias
+      if (addExceptions ?? addToExceptions)
+        this.addExcepts = addExceptions ?? addToExceptions;
+      if (useExceptions || useExceptions === null)
+        this.useExceptions = useExceptions;
+      if (showDelimiters === false)
+        this.showDelimiters = showDelimiters ?? showDelimeters;
+      if (lowercase ?? lowcase) this.lowcase = lowercase ?? lowcase; //supports alias
       if (actOnEnclosers) this.actOnEnclosers = actOnEnclosers;
       if (correct === false) this.correct = correct;
       if (gravity === false) this.gravity = gravity;
@@ -71,7 +76,7 @@ class Kingchop {
   constructorCheck(args) {
     return ccheck.bind(this)(args);
   }
-  exceptionsList(isCores) {
+  exceptionsListReg(isCores) {
     return except.bind(this)(isCores);
   }
   gravityFn(text, num) {
@@ -129,9 +134,9 @@ module.exports = Kingchop;
     ✅✅ addToExceptions: default null: adds more exceptions to the exceptions array after filtering possible duplicates
     ✅✅ useExceptions: default null: use only provided exceptions
     ✅✅ actOnEnclosers: default false: to make match and possibly break in enclosers like (), ''...
-    ✅✅ showDelimeters: default true: leaves the delimeters in belonging arrays instead of removing them
+    ✅✅ showDelimiters: default true: leaves the delimiters in belonging arrays instead of removing them
     ✅✅ correct: default true: tries to correct the text
     ✅✅ returnStatus: default false: returns an output in object form. {value: 'Whatever was processed', status: true or false (if anything was done or not)
     ✅✅ gravity: default true: uses an algorithm to detect what should be a sentence or not.
-    options = {addExceptions: ['co', 'inc', 'ltd', 'org'],  useExceptions: ['org', 'inc', 'ltd'], showDelimeters: false, lowercase: true}
+    options = {addExceptions: ['co', 'inc', 'ltd', 'org'],  useExceptions: ['org', 'inc', 'ltd'], showDelimiters: false, lowercase: true}
 */
