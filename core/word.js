@@ -11,7 +11,7 @@ const toWord = function (text = "") {
     const regOrderQuotes = /(?<=[A-Za-z])['’](?=[A-Za-z])/g; //single quotes, like, ', ′, ‘, ’ to succeed on words like don't, o’clock. Kingchop won't consider single quotes after the word is completed, like in relatives’, patents', ol’
     let quoterIdenti = "<KINGCHOP-QUOTE-IDENTI>";
     let m1;
-    if (this.showDelimeters === false)
+    if (this.showDelimiters === false)
       text = text.replace(/[^\sA-Za-z0-9]/g, ""); //remove all non words, except digits
 
     const step1 = () => {
@@ -23,7 +23,7 @@ const toWord = function (text = "") {
           text = textState.text;
           escapeValue = textState.escaper;
         }
-        text = text.replace(regOrderQuotes, quoterIdenti);
+        text = text.replace(regOrderQuotes, () => quoterIdenti);
       }
       stepsRes.m1 = !!m1;
     };
@@ -47,7 +47,7 @@ const toWord = function (text = "") {
       if (m1) {
         //step2 causes spaces in the quoterIdenti and its own escape value, hence we modify it
         const inStep1 = (() =>
-          m1.map((v) => (text = text.replace(step2(quoterIdenti), v))))();
+          m1.map((v) => (text = text.replace(step2(quoterIdenti), () => v))))();
         const inStep2 = (() =>
           textState
             ? (text = hEscaper(text, step2(escapeValue), "end").text)

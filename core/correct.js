@@ -2,70 +2,63 @@ const { hRefine } = require("../utils/helper");
 
 const correctText = function (text = "") {
   let status = false;
-  //users can use this method but other methods of kingchop that use this method will never send in an invalid string.
-  /* Experiment
-    const regNoSpaceBeforeEnclosers = /(\w|\W)\(|\)(\w|\W)|(\w|\W)\"|\"(\w|\W)|(\w|\W)\*|\*(\w|\W)|(\w|\W)\{|\}(\w|\W)|(\w|\W)\<|\>(\w|\W)|(\w|\W)\[|\](\w|\W)|(\w|\W)\`|\`(\w|\W)|(\w|\W)\″|\″(\w|\W)|(\w|\W)\„|\„(\w|\W)|(\w|\W)\“|\”(\w|\W)|(\w|\W)\‹|\›(\w|\W)|(\w|\W)\«|»(\w|\W)/gm //' ’ ′ single quotes not included so not to do bad on stuffs like, don't, o’ clock
-    console.log(text.match(regNoSpaceBeforeEnclosers))
-    */
   text = hRefine(text);
 
   const stepsRes = {};
 
   function step1() {
-    //handles space before delimeters, provided a word is before the spaces, and a space is after the delimeter
-    const regSpaceBeforeDelimeters = /(?<=\w)\s+(\.|\!|\?)(?=\s{2,})/gm;
-    const m1 = regSpaceBeforeDelimeters.test(text);
-    if (m1)
-      text = text.replace(regSpaceBeforeDelimeters, (match) => hRefine(match));
+    // Handles spaces between a word and a delimiter (e.g. "hello            ! How" -> "hello! How")
+    // Skips cases like "hi .hi" where a non-space character immediately follows the delimiter
+    const regSpaceBeforeDelimiters = /(?<=\w)\s+([.!?])(?!\S)/gm;
+    const m1 = regSpaceBeforeDelimiters.test(text);
+    if (m1) {
+      text = text.replace(regSpaceBeforeDelimiters, "$1");
+    }
     stepsRes.m1 = m1;
-    //1st step
   }
 
   function step2() {
-    //handles spaces behind a delimeter that a word follows.
-    const regSpaceBeforeDelimetersWithWord =
-      /(?<=\w)\s{2,}(?=(\.|\!|\?)\s*\w)/gm;
-    const m2 = regSpaceBeforeDelimetersWithWord.test(text);
-    if (m2)
-      text = text.replace(regSpaceBeforeDelimetersWithWord, (match) => " ");
+    // Handles spaces behind a delimiter that a word follows
+    const regSpaceBeforeDelimitersWithWord = /(?<=\w)\s{2,}(?=[.!?]\s*\w)/gm;
+    const m2 = regSpaceBeforeDelimitersWithWord.test(text);
+    if (m2) {
+      text = text.replace(regSpaceBeforeDelimitersWithWord, "");
+    }
     stepsRes.m2 = m2;
-    //2nd step
   }
 
   function step3() {
-    //handles delimeters close to each other
-    const regSpaceBetweenDelimeters =
-      /(\.\s+(?=\.+))|(\!\s+(?=\!+))|(\?\s+(?=\?+))/gm;
-    const m3 = regSpaceBetweenDelimeters.test(text);
-    if (m3)
-      text = text.replace(regSpaceBetweenDelimeters, (match) => hRefine(match));
+    // Handles spaces between repeated delimiters (e.g. "?       ?" -> "??")
+    // Skips cases like "hi. .hi" where a non-space character touches the second delimiter
+    const regSpaceBetweenDelimiters = /([.!?])\s+(?=\1+(?!\S))/gm;
+    const m3 = regSpaceBetweenDelimiters.test(text);
+    if (m3) {
+      text = text.replace(regSpaceBetweenDelimiters, "$1");
+    }
     stepsRes.m3 = m3;
-    //3rd step
   }
 
   function step4() {
-    //handles alot of spaces, before a word, provided, a delimeter is before the spaces started
-    const regSpaceBeforeWords = /(?<=(\.|\!|\?))\s{2,}(\w|\W)/gm;
+    // Handles excess spaces after a delimiter before the next character
+    const regSpaceBeforeWords = /(?<=[.!?])\s{2,}(?=\S)/gm;
     const m4 = regSpaceBeforeWords.test(text);
-    if (m4)
-      text
-        .match(regSpaceBeforeWords)
-        .map((value) => (text = text.replace(value, " " + hRefine(value))));
+    if (m4) {
+      text = text.replace(regSpaceBeforeWords, " ");
+    }
     stepsRes.m4 = m4;
-    //4th step
   }
 
   function step5() {
-    //handle trailing delimiters, even when the are not same, and are spaced out
-    const regTrailingDelimeters =
-      /(\s*((\.(\s|\.|\!|\?)+)|(\!(\s|\.|\!|\?)+)|(\?(\s|\.|\!|\?)+)))$/g;
-    const m5 = regTrailingDelimeters.test(text);
-    if (m5)
-      text = text.replace(regTrailingDelimeters, (match) =>
+    // Handles trailing delimiters, even when mixed and spaced out
+    const regTrailingDelimiters =
+      /\s*((?:\.(?:\s|[.!?])+|\!(?:\s|[.!?])+|\?(?:\s|[.!?])+))$/g;
+    const m5 = regTrailingDelimiters.test(text);
+    if (m5) {
+      text = text.replace(regTrailingDelimiters, (match) =>
         match.replace(/\s+/g, ""),
       );
+    }
     stepsRes.m5 = m5;
-    //5th step
   }
 
   (function executeSteps() {

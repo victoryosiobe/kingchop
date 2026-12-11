@@ -1,58 +1,63 @@
 "use strict";
-function hAdvancedEnclosersExtract(str) {
-  const openErs = "[\\(\\[\\{“«‹<]"; //the opening character of the enclosers, you can add more
-  const closeErs = "[\\)\\]\\}”»›>]"; //the closing ones
-  /* const regShorFormQuotes = /(?<=\w)’(?=\w)/g //for stuffs like don’t, they’re, o’clock, gov’t...
-   const passSFQ = regShorFormQuotes.test(str)
-   let strWithSFQ
-   if (passSFQ) {
-     strWithSFQ = str
-     str = str.replace(regShorFormQuotes, ' ') //replace with space, so as to not disrupt main processes, but will add later.
-   }*/
-  if (!hAreEnclosersBalanced(str)) return null;
-  const enclosersBuild = new RegExp(`${openErs}.+?${closeErs}`, "g");
-  let ordMatch = str.match(enclosersBuild);
-  if (ordMatch) {
-    let proValue = proceed(ordMatch);
-    // if (passSFQ) proValue = fixshortFormQuotes(strWithSFQ, str, proValue)
-    return proValue;
-  } else return null;
 
-  function proceed(ordMatch) {
-    let i = 0;
-    let recordStability = 0;
-    const fatherRunner = ordMatch.length;
-    const ordArrIndex = ordMatch.map((v) => str.indexOf(v));
+const SAFE = {
+  "(": ")",
+  "[": "]",
+  "{": "}",
+  "<": ">",
+  "“": "”",
+  "«": "»",
+  "‹": "›",
+};
+const MULTI = {
+  "‘": "’",
+  '"': '"',
+  "'": "'",
+  "`": "`",
+  "*": "*",
+  "„": "„",
+  "′": "′",
+  "″": "″",
+};
+const ALL = { ...SAFE, ...MULTI };
+
+const blank = (m) => " ".repeat(m.length); // same length, so indices stay valid
+const APOSTROPHE = /(?<=[\p{L}\p{N}])['’](?=[\p{L}\p{N}])/gu; // don't, o’clock
+const OPERATORS = /(?<![^\s])[<>*]=?(?![^\s])|=>|->|<-|<=|>=/g; // a < b, 2 * 3, =>, ->
+
+function makeScan(pairs) {
+  const closers = new Set(Object.values(pairs));
+  return (str) => {
+    const masked = str.replace(APOSTROPHE, blank).replace(OPERATORS, blank);
+    const stack = [];
     const result = [];
-    while (i < fatherRunner) {
-      let value = ordMatch[i];
-      if (value === undefined) break; //it will increment out of bound, so we stop loop here.
-      let openEn = value.match(new RegExp(`^${openErs}`, "g"))[0];
-      let closeEn = value.match(new RegExp(`${closeErs}$`, "g"))[0];
-      value = value.slice(0, value.length - 1); //remove the closing character.
-      const initIndex = str.indexOf(value);
-      const endIndex = endIndexFind();
-      const res = str.slice(initIndex, endIndex + 1);
-      result.push(res); //update the result array
-
-      function endIndexFind() {
-        for (let i = initIndex; i < str.length; i++) {
-          const currValue = str[i];
-          if (currValue === openEn) recordStability++;
-          else if (currValue === closeEn) recordStability--;
-          if (recordStability === 0) return i;
-        }
+    let start = -1;
+    for (let i = 0; i < masked.length; i++) {
+      const c = masked[i];
+      if (c === stack[stack.length - 1]) {
+        // closes current group (incl. symmetric quotes)
+        stack.pop();
+        if (!stack.length) result.push(str.slice(start, i + 1));
+      } else if (pairs[c]) {
+        // opens a group
+        if (!stack.length) start = i;
+        stack.push(pairs[c]);
+      } else if (closers.has(c)) {
+        return null; // stray or wrong-type closer
       }
-      for (const v of ordArrIndex) {
-        if (v > endIndex) {
-          i = ordArrIndex.indexOf(v) - 1; //update i but reduce by 1, so that we can increment it later.
-          break;
-        }
-      }
-      i++;
     }
-    return result;
-  }
+    return stack.length ? null : result; // unclosed -> null
+  };
+}
+
+const scanSafe = makeScan(SAFE);
+const scanAll = makeScan(ALL);
+
+const hAreEnclosersBalanced = (str) => scanAll(str) !== null;
+
+function hAdvancedEnclosersExtract(str) {
+  const r = scanSafe(str);
+  return r && r.length ? r : null;
 }
 
 function fixshortFormQuotes(textOrig, modText, arr) {
@@ -68,24 +73,6 @@ function fixshortFormQuotes(textOrig, modText, arr) {
     We put the original text into an array, but based on indexes
     provided by the array values to get accurate positions of
     the values in the original string.*/
-}
-
-function hAreEnclosersBalanced(str) {
-  /*facing pairs are enclosers put in right other next to each other. eg. [] or ()*/
-  let len;
-  const reduceRegExp = /\[\]|\(\)|<>|{}|""|“”|''|‘’|„„|\*\*|«»|‹›|′′|″″/g; // to remove facing pairs
-  const regShorFormQuotes = /(?<=\w)'(?=\w)|(?<=\w)’(?=\w)/g; //for stuffs like don't, they're, o’clock, gov’t...
-  if (regShorFormQuotes.test(str)) str = str.replace(regShorFormQuotes, ""); //removes them so as to not disrupt main processes
-  str = str.replace(/[^\[\]\(\)<>{}'"“”‘’„\*«»‹›`′″]/g, ""); //remove all non parentheses
-  if (str.length === 0) return true; // no braces balanced
-  if (str.length % 2) return false; // odd length then not balanced.
-  do {
-    // Remove facing pairs until there are no more to remove.
-    len = str.length;
-    str = str.replace(reduceRegExp, ""); // remove all facing pairs
-  } while (len !== str.length);
-  if (str.length === 0) return true; // Balanced and good. :)
-  return false; // UnBalanced and bad. :(
 }
 
 function hRefine(text) {
@@ -122,15 +109,12 @@ function hAttachEnclosers(text) {
       let openEnFind = currValue.match(openErs);
       if (openEnFind) {
         openEnFind = openEnFind.pop(); //pick the last
-        //console.log(openEnFind, 'fuck you')
         if (currValue.lastIndexOf(openEnFind)) {
           text[i] = currValue + nextValue;
           if (nextIndex) text.splice(nextIndex, 1);
-          //console.log(text, 'jiop')
           //e back to same position in next loop
         }
-      } //console.log('no openers found')
-      else i++;
+      } else i++;
     }
     //Spaces are missing after joining together next array-value. fix it
   }
@@ -155,7 +139,6 @@ function hEscaper(text, lookOut, mode, prevIndexes) {
     } else {
       if (text.indexOf(lookOut) === -1) return { text: text, status: false }; //indexof is better, lookOut may have different definition if turned to regex
       escaperValue = checkErs(text);
-      //console.log(lookOut, lookOut[0], "here+")
       const valueEscaped = lookOut[0] + escaperValue + lookOut.slice(1);
       text = text.replaceAll(lookOut, (_) => valueEscaped);
     }
@@ -169,47 +152,53 @@ function hEscaper(text, lookOut, mode, prevIndexes) {
   function checkErs(text) {
     const randMaxValue = 20;
     let escaperValue = randoMan(randMaxValue);
-    if (text.indexOf(escaperValue) === -1) return escaperValue; //pattern enables to search even if its a sub-part of words
-    checkErs(text); //go recursive.
+    while (text.indexOf(escaperValue) !== -1) {
+      escaperValue = randoMan(randMaxValue);
+    }
+    return escaperValue;
   }
 }
 
-function matchedIndexes(text, regex) {
-  let matches = [];
-  let match;
-  while ((match = regex.exec(text)) !== null) matches.push(match.index);
-  if (!matches[0]) matches = null;
-  return matches;
-}
-
-function removeSecondCharOnIndex(str, lookOut, index) {
-  let str2 = str.slice(index);
-  str2 = str2.replace(lookOut);
-  //console.log(str.slice(0, index) + str2)
-  return str.slice(0, index) + str2;
-}
-
+// function matchedIndexes(text, regex) {
+//   let matches = [];
+//   let match;
+//   while ((match = regex.exec(text)) !== null) matches.push(match.index);
+//   if (!matches[0]) matches = null;
+//   return matches;
+// }
+//
+// function removeSecondCharOnIndex(str, lookOut, index) {
+//   let str2 = str.slice(index);
+//   str2 = str2.replace(lookOut);
+//   return str.slice(0, index) + str2;
+// }
+//
 function randoMan(max) {
   let holder = "";
   const list = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  for (let i = 0; i < max; i++) {
+  if (!max) max = 1;
+  const count = Math.floor(Math.random() * max) + 1;
+  for (let i = 0; i < count; i++) {
     holder += list[Math.floor(Math.random() * list.length)];
   }
   return holder;
 }
 
-function modDepBalanced(str, enc) {
-  new RegExp(enc, "g");
-  str = str.replace(/[^\[\]\(\)<>{}'"“”‘’„\*«»‹›`′″]/g, ""); //remove all non parentheses
-  if (str.length === 0) return true; // no braces balanced
-  if (str.length % 2) return false; // odd length then not balanced.
-  do {
-    // Remove facing pairs until there are no more to remove.
-    len = str.length;
-    str = str.replace(reduceRegExp, ""); // remove all facing pairs
-  } while (len !== str.length);
-  if (str.length === 0) return true; // Balanced and good. :)
-  return false; // UnBalanced and bad. :(
+function hReduceArrFromStart(arr, count) {
+  if (count === 0) return arr;
+  if (count > arr.length) return [];
+  arr.splice(0, count);
+  return arr;
+}
+
+function hReplaceInArrOnce(arr, identi, replacer) {
+  //identi and replacer must be string
+  //arr must be 1 level arr
+  //function stops and returns after doing a single replace
+  //
+  const i = arr.findIndex((v) => v.includes(identi));
+  if (i !== -1) arr[i] = arr[i].replace(identi, () => replacer);
+  return arr;
 }
 
 module.exports = {
@@ -221,4 +210,6 @@ module.exports = {
   hAttachEnclosers,
   hNextValueFn,
   hEscaper,
+  hReduceArrFromStart,
+  hReplaceInArrOnce,
 };
