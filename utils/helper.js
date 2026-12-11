@@ -191,6 +191,16 @@ function hReduceArrFromStart(arr, count) {
   return arr;
 }
 
+function hReplaceInArrOnce(arr, identi, replacer) {
+  //identi and replacer must be string
+  //arr must be 1 level arr
+  //function stops and returns after doing a single replace
+  //
+  const i = arr.findIndex((v) => v.includes(identi));
+  if (i !== -1) arr[i] = arr[i].replace(identi, () => replacer);
+  return arr;
+}
+
 module.exports = {
   hAdvancedEnclosersExtract,
   hAreEnclosersBalanced,
@@ -201,4 +211,5 @@ module.exports = {
   hNextValueFn,
   hEscaper,
   hReduceArrFromStart,
+  hReplaceInArrOnce,
 };

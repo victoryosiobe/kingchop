@@ -36,13 +36,13 @@
 
 Kingchop is built for **flexibility**, **stability**, **ease** and **simplicity** unlike other solutions; not just another bloat to `node_modules` or a regular tokenizer.
 
-Got tired of searching for libraries to tokenize sentences into arrays, so I built this myself.
+Got tired of searching for solutions to tokenize sentences into arrays, so I built this.
 
-With kingchop, urls, ellips like `...`, `..........`, enclosers like ``( ), ' ', ` `, " "`` are handled properly. No more worries with words containting apostrophes, like **don't**, **couldn’t**.
+With kingchop, urls, ellips like `...`, `..........`, enclosers like ``( ), ' ', ` `, " "`` are handled properly. No more worries with words containing apostrophes, like **don't**, **couldn’t**.
 
-Kingchop is also able to handle multiple lines of text (paragraphs), and delimiters like `!, ?, .`.
+Kingchop is also able to handle multiple lines of text (paragraphs), and delimiters like `.!?`.
 
-In this text `Anyone??? I just need assistance... .. Okay good!!! !  Hold on tight, let me go get the glue. What a sticky situation!`, if tokenizing to sentence arrays, by default, Kingchop returns,
+In this text `Anyone??? I just need assistance... .. Okay good!!! !  Hold on tight, let me go get the glue. What a sticky situation!`, if tokenizing into sentence, by default, Kingchop returns,
 
 ```node.js
 [
@@ -53,15 +53,11 @@ In this text `Anyone??? I just need assistance... .. Okay good!!! !  Hold on tig
 ]
 ```
 
-Slightly different? Because, KingChop tries to [correct](#correct) the text by removing reduntant space characters, especially between delimiters.
+Slightly different? Because, Kingchop tries to [correct](#correct) the text by removing redundant space characters, especially between delimiters.
 
-It is easy to tweak output with Kingchop.
+It is easy to tweak output with Kingchop. How? Through Parameters!
 
-How? Through Parameters!
-
-You decide output to be in lowercase, or if delimiters like `., !, ?` should be in the output, or if text inputed should be corrected, and a lot more...
-
-**_Before you skip on. Kingchop is excellent in ERROR handling. You get versbose errors, with [error codes](#error-codes)._**
+You decide output to be in lowercase, or if delimiters like `.!?` should be in the output, or if text inputed should be corrected, and a lot more...
 
 ## **How To Use?**
 
@@ -113,8 +109,7 @@ console.log(chopper.toSentence(string)); //results below
   'Treat people.....you know?',
   "These jargons you're writing there, will not get you money.",
   'Quit playing around.'
-]
-*/
+]*/
 ```
 
 Doing just that, you use the default settings of Kingchop.
@@ -143,11 +138,11 @@ const chopper = new Kingchop({lowercase: true, addToExceptions: ['org', 'inc', '
 
 ### **lowercase OR lowcase**
 
-**Default**: false.
+**Default**: `false`.
 
 **Purpose**: To change the input to lowercase text, resulting in lowercase output.
 
-**Value**: It only accepts 2 types of value, true or false. With false, no lowercasing is done.
+**Value**: It only accepts 2 types of value, `true` or `false`. With `false`, no lowercasing is done.
 
 **Usage**:
 
@@ -167,57 +162,59 @@ console.log(chopper2.toSentence(string)); //[ 'Do you know about KINGCHOP?', 'An
 
 ### **addExceptions OR addToExceptions**
 
-**Default**: null.
+**Default**: `null`.
 
-**Purpose**: Exceptions are words, or abrevations that end or begin with delimiters like `!?.`. This option adds more exceptions to the existing exceptions after filtering duplicates.
+**Purpose**: Exceptions are words, or abrevations that end with the delimiter `.`. This option adds more exceptions to the existing exceptions after filtering duplicates.
 
-**Example**: in the string, 'Prof. Victory Osiobe', Prof there, is in the existing exceptions list. They offset the rules, by ignoring them and the delimiters surrounding them, helping not to break by the delimiters that start or follow them.
+**Example**: in the string, 'Prof. Victory Osiobe', Prof there, is in the existing exceptions list. This list offset the rules, causing any found in text to be ignored plus the delimiter surrounding them.
 
-**More**: here are the list of existing exceptions, `['Dr', 'etc', 'Jr', 'M', 'Mgr', 'Mr', 'Mrs', 'Ms', 'Mme', 'Mlle', 'Prof', 'Sr', 'St', 'p', 'pp', 'pst', 'dj', 'po']`. There's no need to add the delimiters with them, as Kingchop takes care of that. You are allowed to add exceptions with apostrophes too. For more coverage, they are set to case insensitive.
+**More**: Do not add the delimiter to the exception, as Kingchop takes care of that. You are allowed to add arbitrary exceptions, including ones with apostrophes too. For less false rates, exceptions are case sensitive.
 
-**Value**: it only accepts a string or an array of exceptions, with null it's default.
+**Value**: it only accepts a string or an array of exceptions, with `null` it's default.
 
 **Usage**:
 
 ```node.js
 //after importing or requiring kingchop.
-let string = `You should use .inc in place of .co in the header of that website. I'm referring to the website with the .org domain. Then you inform Dr. Jarvis, Prof. Einstein, and Mr. Telsa about the change.`;
+let string = `You should use inc. in place of co. in the header of that website. I'm referring to the website with the org. domain. Then you inform Dr. Jarvis, Prof. Einstein, and Mr. Telsa about the change.`;
 const chopper = new Kingchop({addExceptions: ['org', 'inc', 'co']});
 console.log(chopper.toSentence(string)); //results below
 /*[
-  'You should use .inc in place of .co in the header of that website.',
-  "I'm referring to the website with the .org domain.",
+  'You should use inc. in place of co. in the header of that website.',
+  "I'm referring to the website with the org. domain.",
   'Then you inform Dr. Jarvis, Prof. Einstein, and Mr. Telsa about the change.'
-]
-*/
+]*/
 ```
 
-**Note**: this just adds more exceptions to existing exceptions, it doesn't turn off the use of existing exceptions.
+**Note**: this just adds more exceptions to existing exceptions, it doesn't turn off the use of existing exceptions. And you can find the existing exceptions list over [here.](./core/except.js)
 
 ---
 
 ### **useExceptions**
 
-**Default**: null.
+**Default**: `undefined`.
 
 **Purpose**: use only provided exceptions (no addition to existing exceptions).
 
-**Value**: it only accepts a string or an array of exceptions, with null, defaults to no exceptions.
+**More**: whatever is added to list is regarded case sensitive.
+
+**Value**: it only accepts a string or an array of exceptions, with `null`, defaults to no exceptions.
 
 **Usage**:
 
 ```node.js
 //after importing or requiring kingchop.
 
-let string = `You should use .inc in place of .co in the header of that website. I'm referring to the website with the .org domain. Then you inform Dr. Jarvis, Prof. Einstein, and Mr. Telsa about the change.`;
+let string = `You should use co. or inc. in place of org. in the header of that website. I'm referring to the website with the etc. domain. Then you inform Dr. Jarvis, Prof. Einstein, and Mr. Telsa about the change.`;
 const chopper = new Kingchop({useExceptions: ['org', 'inc', 'co']});
 console.log(chopper.toSentence(string)); // results below
 /*[
-  'You should use .inc in place of .co in the header of that website.',
-  "I'm referring to the website with the .org domain.",
+  'You should use co. or inc. in place of org. in the header of that website.',
+  "I'm referring to the website with the etc. domain.",
   'Then you inform Dr. Jarvis, Prof. Einstein, and Mr.',
   'Telsa about the change.'
-]*/
+]
+*/
 ```
 
 **Note**: the output you see is caused by the effect of the default [gravity](#gravity) option.
@@ -227,12 +224,13 @@ Without gravity:
 ```node.js
 //after importing or requiring kingchop.
 
-let string = `You should use .inc in place of .co in the header of that website. I'm referring to the website with the .org domain. Then you inform Dr. Jarvis, Prof. Einstein, and Mr. Telsa about the change.`;
+let string = `You should use co. or inc. in place of org. in the header of that website. I'm referring to the website with the etc. domain. Then you inform Dr. Jarvis, Prof. Einstein, and Mr. Telsa about the change.`;
 const chopper = new Kingchop({useExceptions: ['org', 'inc', 'co'], gravity: false});
 console.log(chopper.toSentence(string)); // results below
 /*[
-  'You should use .inc in place of .co in the header of that website.',
-  "I'm referring to the website with the .org domain.",
+  'You should use co. or inc. in place of org. in the header of that website.',
+  "I'm referring to the website with the etc.",
+  'domain.',
   'Then you inform Dr.',
   'Jarvis, Prof.',
   'Einstein, and Mr.',
@@ -246,28 +244,28 @@ This option just uses provided exceptions. **You can totally stop the use of exi
 
 ### **actOnEnclosers**
 
-**Default**: false.
+**Default**: `false`.
 
 **Purpose**: to make match and enforce use of delimiters within enclosers like (), [], {}, <>.
 
 **More**: This method allows for splitting within enclosers like brackets.
 
-**Value**: it only accepts 2 types of value, true or false. With false, kingchop becomes enclosers aware, and skips splits within. With true, this drops enclosers awareness and splits within them.
+**Value**: it only accepts 2 types of value, `true` or `false`. With `false`, kingchop becomes enclosers aware, and skips splits within. With `true`, this drops enclosers awareness and splits within them.
 
 **Usage**:
 
 ```node.js
 //after importing or requiring kingchop.
 
-const string =`I feel it's harder to convert DC to AC, (through a standard inverter. Unlike AC to DC that requires diodes and capacitors) Oh well, I need to rest from these eletronics.`
+const string =`I feel it's harder to convert DC to AC, (through a standard inverter. Unlike AC to DC that requires diodes and capacitors) Oh well, I need a rest from these eletronics.`
 const chopper = new Kingchop({actOnEnclosers: false});
-console.log(chopper.toSentence(string)); //"I feel it's harder to convert DC to AC, (through an standard inverter. Unlike AC to DC that requires diodes and capacitors) Oh well, I need to rest from these eletronics."
+console.log(chopper.toSentence(string)); //I feel it's harder to convert DC to AC, (through an standard inverter. Unlike AC to DC that requires diodes and capacitors) Oh well, I need a rest from these eletronics.
 
 const chopper2 = new Kingchop({actOnEnclosers: true});
 console.log(chopper2.toSentence(string)); //results below
 /*[
   "I feel it's harder to convert DC to AC, (through a standard inverter.",
-  'Unlike AC to DC that requires diodes and capacitors) Oh well, I need to rest from these eletronics.'
+  'Unlike AC to DC that requires diodes and capacitors) Oh well, I need a rest from these eletronics.'
 ]*/
 
 ```
@@ -286,11 +284,11 @@ The issue where enclosers of same characters (for start and end, like `'', "", `
 
 ### **showDelimiters OR showDelimeters**
 
-**Default**: true.
+**Default**: `true`.
 
-**Purpose**: In some solutions, splits are performed on delimiters like '!?.', so those delimiters don't make it to the results. Well, this option if true, leaves the delimiters in results, instead of removing them.
+**Purpose**: In some solutions, splits are performed on delimiters like '!?.', so those delimiters don't make it to the results. Well, this option if `true`, leaves the delimiters in results, instead of removing them.
 
-**Value**: it only accepts 2 types of value, true or false. With true as default, it leaves the delimiters. With false, removes the delimiters.
+**Value**: it only accepts 2 types of value, `true` or `false`. With `true` as default, it leaves the delimiters in the output. With `false`, removes the delimiters.
 
 **Usage**:
 
@@ -310,7 +308,7 @@ console.log(chopper2.toSentence(string)); //[ "You're a great progra!mmer.", "Yo
 
 ### **correct**
 
-**Default**: true.
+**Default**: `true`.
 
 **Purpose**: With this, strings like:
 
@@ -338,7 +336,7 @@ He has the. domain.
 
 It corrects spaces from delimiters.
 
-**Value**: it only accepts 2 types of value, true or false. With true as default, Kingchop tries to correct the text. With false, text remains as inputed.
+**Value**: it only accepts 2 types of value, `true` or `false`. With `true` as default, Kingchop tries to correct the text. With `false`, text remains as inputed.
 
 **More**: If you need to use this elsewhere, say, to correct text without Kingchop's other functions, check the [Extras](#extras) section.
 
@@ -359,13 +357,13 @@ console.log(chopper2.toSentence(string)); //["You're a great programmer .", "You
 
 ### **returnStatus**
 
-**Default**: false.
+**Default**: `false`.
 
 **Purpose**: when text is passed in, with standard methods, tells if any operations were done on it by Kingchop.
 
 **More**: it returns the output of Kingchop in an object. It only returns 2 properties in this object: value, and status.`{value: 'is whatever was processed by Kingchop', status: true or false (if anything was done, 'true', if not, 'false')}`.
 
-**Value**: it only accepts 2 types of value, true or false. With true, Kingchop returns an object with 2 properties, value and status. With false, only processed text is returned.
+**Value**: it only accepts 2 types of value, `true` or `false`. With `true`, Kingchop returns an object with 2 properties, value and status. With `false`, only processed text is returned.
 
 **Example Of Usage**:
 
@@ -404,25 +402,25 @@ console.log(chopper2.toSentence(string)); //results below
 
 ### **gravity**
 
-**Default**: true, 30.
+**Default**: `true`, `30`.
 
 **Purpose**: this option tries to make a “close guess” on what could be a sentence with the length of the input. It is implemented for the `toSentence()` method.
 
-**More**: when true, the tokenizer uses the total text length to compute a minimum scale length, which decides how short a sentence can be. After splitting into arrays, any array at or below that length is joined to the one before it.
+**More**: when `true`, the tokenizer uses the total text length to compute a minimum scale length, which decides how short a sentence can be. After splitting into arrays, any array at or below that length is joined to the one before it.
 
-True is the default. It "guesses" whether an array is a sentence, using `Math.log` to slow the scale change.
+`true` is the default. It "guesses" whether an array is a sentence, using `Math.log` to slow the scale change.
 
 `Math.log` keeps the scale almost the same on small and large text. Instead of a straight percentage, it flattens the growth of the scale as text length increases.
 
 For example, a scale of 20/100 on small text means arrays of 30 chars or less are not sentences. On large text, a plain percentage could reach 90/100 and wrongly reject long sentences as "not a sentence". `Math.log` pulls that down to about 25/100.
 
-With false `gravity` is disabled. True, or a number (which also counts as true), lets you tune the text gravity. Default is 30. Allowed values are > 0 and < 100; anything outside throws an error.
+With `false`, `gravity` is disabled. With `true`, or a number (which also counts as true), lets you tune the text gravity. Default is 30. Allowed values are > 0 and < 100; anything outside throws an error.
 
 Higher number = less sensitive to short sentences. Lower = more sensitive.
 
-**Note**: `gravity` fails if showDelimiters is false, as it may alter the original structure of the text.
+**Note**: `gravity` becomes inert if showDelimiters is `false`, as it may alter the original structure of the text.
 
-**Value**: it only accepts 3 types of value, true or false or numbers of range > 0 to < 100.
+**Value**: it only accepts 3 types of value, `true` or `false` or numbers of range > 0 to < 100.
 
 **Example of Usage**:
 
@@ -469,11 +467,11 @@ console.log(chopper4.toSentence(string)); //results below
 
 **All methods listed, take in 1 parameter, a string. Outside that, expect an error.**
 
-**They're all designed to handle paragraphs texts (text with line break(s)).**
+**They're all designed to handle paragraph texts (text with line breaks).**
 
 ### **`toSentence(<string>)`**
 
-This method splits strings into arrays, sentence arrays. It uses the options at initialization to offsets rules guiding it. It's a standard method of **kingchop**.
+This method splits strings into arrays, sentence arrays. It's a standard method of **kingchop**.
 
 **Example Of Usage**:
 
@@ -498,7 +496,7 @@ All options of kingchop apply to the `toSentence()` method
 
 ### **`toParagraph(<string>)`**
 
-This method splits detected paragraphs in text into array. It uses the options at initialization to offsets rules guiding it. It's a standard method of **kingchop**.
+This method splits detected paragraphs in text into array. It's a standard method of **kingchop**.
 
 **Example Of Usage**:
 
@@ -540,7 +538,7 @@ The following options do not apply to the `toParagraph()` method:
 
 ### **`toWord(<string>)`**
 
-This method splits words in text into array. It uses the options at initialization to offsets rules guiding it. It's a standard method of **kingchop**.
+This method splits words in text into array. It's a standard method of **kingchop**.
 
 `toWord()` is able to return words like don't, doesn't, and anything with single quotes, together. This is largely unconsidered in some solutions.
 
@@ -583,7 +581,7 @@ The following options do not apply to the `toWord()` method:
 - correct
 - gravity
 
-The **showDelimiters** option which is by default true, causes all non-words to stay in results. Caution: If set to false, it removes all non-words only for the `toWord()` method, except single quotes that gives words like, don't, doesn’t..., their meaning.
+The **showDelimiters** option which is by default `true`, causes all non-words to stay in results. Caution: If set to `false`, it removes all non-words only for the `toWord()` method, except single quotes that gives words like, don't, doesn’t..., their meaning.
 
 Apart from numbers, numbers and words (together), and single quotes (like, ' or ’), other characters, even in sequence, are chopped character by character.
 
@@ -591,7 +589,7 @@ Apart from numbers, numbers and words (together), and single quotes (like, ' or 
 
 ### **`toSubSentence(<string>)`**
 
-This method splits sub sentences in text into array. Sub sentences delimiters are `:,;` and some others. Sentence delimiters are used too. Yes, enclosers are counted as sub sentences. It will use those parameters for initializing, to offsets rules guiding it. It's a standard method of **kingchop**.
+This method splits sub sentences in text into array. Sub sentences delimiters are `:,;` and some others. Sentence delimiters are used too. Yes, enclosers are counted as sub sentences. It's a standard method of **kingchop**.
 
 **Example Of Usage**:
 
@@ -618,7 +616,7 @@ The following option do not apply to the `toSubSentence()` method:
 
 Kingchop returns verbose errors when things don't go well. You get error codes, reasons for error, correction to errors, and a link to this document for more information.
 
-**Before continuing, please, read the documentation to know the right things to do.**
+**Before proceeding, please, read the documentation to know what you should do.**
 
 **Example**:
 
@@ -663,7 +661,7 @@ const chopper = new Kingchop();
 console.log(chopper.correctText(string)); // 'how would you do that.par..!!'
 ```
 
-**More Info**: If you make the `returnStatus` option true, correctText will return output in the `returnStatus` format. The method is meant for the processes of Kingchop, but you can use it if you need to.
+**More Info**: If you enable the `returnStatus` option, correctText will return output in the `returnStatus` format. The method is meant for the processes of Kingchop, but you can use it if you need to.
 
 ## **Coming Soon**
 
@@ -676,8 +674,8 @@ console.log(chopper.correctText(string)); // 'how would you do that.par..!!'
 
 ## **Thanks**
 
-**Thank y'all for your support. Thanks to other open-sources out there.**
+**Thank you for your contributions to open source.**
 
 ## **Support**
 
-**You could support this project via [![Kofi](https://img.shields.io/badge/Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/victoryosiobe)**
+**Support this project via [![Kofi](https://img.shields.io/badge/Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/victoryosiobe)**

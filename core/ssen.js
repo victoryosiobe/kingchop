@@ -2,6 +2,7 @@ const {
   hRefine,
   hEscaper,
   hAdvancedEnclosersExtract,
+  hReplaceInArrOnce,
 } = require("../utils/helper");
 
 const toSubSentence = function (text = "") {
@@ -16,6 +17,7 @@ const toSubSentence = function (text = "") {
   const processSubSentenceTokens = (text) => {
     const stepsRes = {};
     // ADD TRAILING DELIMITERS FINDER TOO
+    const senDelimitersReg = /(\.+|\!+|\?+)\s+|(\.+|\!+|\?+)$/g; // match delimiters when space comes after, plus delimiters at end of string, with nothing after.
     const sSenDelimitersReg = /([:;,])+|(\s[-—·]+)/g;
     const senDelimitersInQuotesReg = /(\.+|\!+|\?+)\s*(”|")$/g; // Matches trailing sentence-ending punctuation (. ! ?) inside a closing double quote (" or ”) at the end of the string
     const enclosersReg = this.enclosersStyle();
@@ -57,41 +59,62 @@ const toSubSentence = function (text = "") {
 
     const section2 = () => {
       //masking level
-      if (enclosersReg.test(text) && this.actOnEnclosers === false) {
-        let startIndex = 0;
-        const extractedEnclosers = hAdvancedEnclosersExtract(text);
-        if (extractedEnclosers) {
-          extractedEnclosers.map((v) => {
-            startIndex = storeState(v, startIndex);
-            text = text.replace(v, splitIdenti + maskIdenti + splitIdenti); //Replacing the extractedEnclosers with maskIdenti here. //we would split on this identifier in section3. Early split identifications.
-          });
-          //if ran, proceed to run the other, below.  if fail, other runs regardless.
-          //all enclosers found here have now been masked
-          //sooo, setting startIndex back to zero
-          startIndex = 0;
-        }
-
-        //default encloser search
-        text = text.replace(enclosersReg, (match) => {
-          let identiCopy = maskIdenti;
-          if (match.endsWith('"') || match.endsWith("”")) {
-            senDelimitersInQuotesReg.lastIndex = 0; //reset regex state for correct testing
-            if (senDelimitersInQuotesReg.test(match)) {
-              identiCopy = maskIdenti + splitIdenti; //we would split on this identifier in section3. Early split identifications.
-            }
+      if (enclosersReg.test(text)) {
+        if (this.actOnEnclosers === false) {
+          let startIndex = 0;
+          const extractedEnclosers = hAdvancedEnclosersExtract(text);
+          if (extractedEnclosers) {
+            extractedEnclosers.map((v) => {
+              startIndex = storeState(v, startIndex);
+              text = text.replace(
+                v,
+                () => splitIdenti + maskIdenti + splitIdenti,
+              ); //Replacing the extractedEnclosers with maskIdenti here. //we would split on this identifier in section3. Early split identifications.
+            });
+            //if ran, proceed to run the other, below.  if fail, other runs regardless.
+            //all enclosers found here have now been masked
+            //sooo, setting startIndex back to zero
+            startIndex = 0;
           }
-          startIndex = storeState(match, startIndex);
-          return identiCopy;
-        });
-      }
 
+          text = text.replace(enclosersReg, (match) => {
+            let identiCopy = maskIdenti;
+            if (match.endsWith('"') || match.endsWith("”")) {
+              senDelimitersInQuotesReg.lastIndex = 0; //reset regex state for correct testing
+              if (senDelimitersInQuotesReg.test(match)) {
+                identiCopy = maskIdenti + splitIdenti; //we would split on this identifier in section3. Early split identifications.
+                startIndex = storeState(match, startIndex);
+                return identiCopy;
+              }
+            }
+            return match; //bail out
+          });
+        } else {
+          //even if actOnEnclosers is diasbled, enforce boundaries around basic enclosers search.
+          text = text.replace(
+            enclosersReg,
+            (match) => splitIdenti + match + splitIdenti,
+          );
+
+          text = text.replace(enclosersReg, (match) => {
+            if (match.endsWith('"') || match.endsWith("”")) {
+              senDelimitersInQuotesReg.lastIndex = 0; //reset regex state for correct testing
+              if (senDelimitersInQuotesReg.test(match)) {
+                return match + splitIdenti; //we would split on this identifier in section3. Early split identifications.
+              }
+            }
+            return match; //bail out
+          });
+        }
+      }
       //this removes unnecessary subIdenti e.g "(zombie virus), but was spreading slowly." The enclosers are highlighted and split boundaries placed, in front and end, so it may split into: ["(zombie virus)", "," , "but was spreading slowly."].
       //above fns creates the mess, so...
       const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-      const delimiterSource = sSenDelimitersReg.source;
+      const ssDelimiterSource = sSenDelimitersReg.source;
+      const sDelimiterSource = senDelimitersReg.source;
       const modHelpReg = new RegExp(
-        `${escapeRegExp(splitIdenti)}(?=${delimiterSource})`,
+        `${escapeRegExp(splitIdenti)}(?=${ssDelimiterSource}|${sDelimiterSource})`,
         "g",
       );
 
@@ -110,7 +133,7 @@ const toSubSentence = function (text = "") {
             );
           text = text.split(splitIdenti); //split on the identifier. Put here because there may be a splitIdenti from elsewhere not only for sSenDelimitersReg. If no split an array of full text is returned
         } else {
-          if (m1) text = text.replace(sSenDelimitersReg, splitIdenti);
+          if (m1) text = text.replace(sSenDelimitersReg, () => splitIdenti);
           text = text.split(splitIdenti); //split on the identifier. Put here because there may be a splitIdenti from elsewhere not only for sSenDelimitersReg. If no split an array of full text is returned
         }
         text = hRefine(text); // clean up
@@ -122,12 +145,8 @@ const toSubSentence = function (text = "") {
       //decyrption layer
       if (masterState.length !== 0) {
         masterState.sort((a, b) => a[1] - b[1]); //arrange based on index number (ascending order)
-        for (let i = 0; i < text.length; i++) {
-          //after split layer text is now array regardless of a split or not
-          const encryptMatch = text[i].match(new RegExp(maskIdenti, "g"));
-          if (!encryptMatch) continue;
-          for (let j = 0; j < encryptMatch.length; j++)
-            text[i] = text[i].replace(maskIdenti, masterState.shift()[0]);
+        for (let i = 0; i < masterState.length; i++) {
+          text = hReplaceInArrOnce(text, maskIdenti, masterState[i][0]);
         }
       }
     }; //decryption layer

@@ -7,9 +7,12 @@
 - Aliased `addToExceptions` to `addExceptions` for consistency.
 - Fixed bug with `actOnEnclosers` on `toSubSentence`, advanced enclosers extractor enforced.
 - A few helper functions optimized.
-- Resolved all inconsistencies of exceptions; null value issue with `useExceptions`, strings causing false fatal error and producing unintended exceptions (literal characters) for both `addExceptions` and `useExceptions`.
-- Tweaked the correct method.
+- Resolved all inconsistencies of exceptions; `null` value issue with `useExceptions`, strings causing false fatal error and producing unintended exceptions (literal characters) for both `addExceptions` and `useExceptions`.
+- Tweaked the `correctText` method.
 - `toParagraph` method enforces use of the `correct` option.
+- Narrowed to case sensitivity on `exceptions`, post-delimiter only detection, and modified the list. Now, only `.` is recognized as delimiter for exceptions.
+- Fixed bug resulting in corruption of output with identifiers, affecting the `toSubSentence`, and `toSentence` method.
+- Literal string replacement enforced.
 - `README.md` synced with changes.
 
 # v2.0.4

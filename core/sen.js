@@ -2,6 +2,7 @@ const {
   hEscaper,
   hRefine,
   hAdvancedEnclosersExtract,
+  hReplaceInArrOnce,
 } = require("../utils/helper");
 const toSentence = function (text = "") {
   const originText = text;
@@ -83,7 +84,7 @@ const toSentence = function (text = "") {
           if (extractedEnclosers) {
             extractedEnclosers.map((v) => {
               startIndex = storeState(v, startIndex);
-              text = text.replace(v, maskIdenti); //Replacing the extractedEnclosers with maskIdenti here
+              text = text.replace(v, () => maskIdenti); //Replacing the extractedEnclosers with maskIdenti here
             });
             //if ran, proceed to run the other, below.  if fail, other runs regardless.
             //all enclosers found here have now been masked
@@ -98,10 +99,11 @@ const toSentence = function (text = "") {
               senDelimitersInQuotesReg.lastIndex = 0; //reset regex state for correct testing
               if (senDelimitersInQuotesReg.test(match)) {
                 identiCopy = maskIdenti + splitIdenti; //we would split on this identifier in section3. Early split identifications.
+                startIndex = storeState(match, startIndex);
+                return identiCopy;
               }
             }
-            startIndex = storeState(match, startIndex);
-            return identiCopy;
+            return match; //bail out
           });
         }
       })();
@@ -128,7 +130,7 @@ const toSentence = function (text = "") {
             );
           text = text.split(splitIdenti); //split on the identifier. Put here because there may be a splitIdenti from eslewhere not only for senDelimitersReg. If no split an array of full text is returned
         } else {
-          if (m1) text = text.replace(senDelimitersReg, splitIdenti);
+          if (m1) text = text.replace(senDelimitersReg, () => splitIdenti);
           text = text.split(splitIdenti); //split on the identifier. Put here because there may be a splitIdenti from eslewhere not only for senDelimitersReg. If no split an array of full text is returned
         }
         text = hRefine(text); // clean up
@@ -140,12 +142,8 @@ const toSentence = function (text = "") {
       //decyrption layer
       if (masterState.length !== 0) {
         masterState.sort((a, b) => a[1] - b[1]); //arrange based on index number (ascending order)
-        for (let i = 0; i < text.length; i++) {
-          //after split layer text is now array regardless of a split or not
-          const encryptMatch = text[i].match(new RegExp(maskIdenti, "g"));
-          if (!encryptMatch) continue;
-          for (let j = 0; j < encryptMatch.length; j++)
-            text[i] = text[i].replace(maskIdenti, masterState.shift()[0]);
+        for (let i = 0; i < masterState.length; i++) {
+          text = hReplaceInArrOnce(text, maskIdenti, masterState[i][0]);
         }
       }
     })(); //decryption layer

@@ -131,8 +131,8 @@ class Kingchop {
 module.exports = Kingchop;
 /*
     ✅✅ lowercase: default false 
-    ✅✅ addToExceptions: default null: adds more exceptions to the exceptions array after filtering possible duplicates
-    ✅✅ useExceptions: default null: use only provided exceptions
+    ✅✅ addExceptions: default null: adds more exceptions to the exceptions array after filtering possible duplicates
+    ✅✅ useExceptions: default undefined: use only provided exceptions
     ✅✅ actOnEnclosers: default false: to make match and possibly break in enclosers like (), ''...
     ✅✅ showDelimiters: default true: leaves the delimiters in belonging arrays instead of removing them
     ✅✅ correct: default true: tries to correct the text
