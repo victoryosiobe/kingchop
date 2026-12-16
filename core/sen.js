@@ -56,7 +56,7 @@ const toSentence = function (text = "") {
     const section2 = (() => {
       //encryption layer
       const step1 = (() => {
-        if (numbListFormReg.test(text)) {
+        if (numbListFormReg.test(text) && this.detectNumberedLists === true) {
           //test if match on numbListForm: It checks if sentence starts with numbers, followed by a fullstop
           let startIndex = 0;
           text = text.replace(numbListFormReg, (match) => {
