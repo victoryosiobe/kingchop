@@ -22,6 +22,7 @@ class Kingchop {
     this.correct = true;
     this.gravity = true;
     this.returnStatus = false;
+    this.detectNumberedLists = true;
     ///////////
     if (options) this.options = options;
     else this.constructorCheck(arguments);
@@ -38,6 +39,7 @@ class Kingchop {
         correct,
         gravity,
         returnStatus,
+        detectNumberedLists,
       } = this.options;
       if (addExceptions ?? addToExceptions)
         this.addExcepts = addExceptions ?? addToExceptions;
@@ -50,6 +52,8 @@ class Kingchop {
       if (correct === false) this.correct = correct;
       if (gravity === false) this.gravity = gravity;
       if (returnStatus) this.returnStatus = returnStatus;
+      if (detectNumberedLists === false)
+        this.detectNumberedLists = detectNumberedLists;
       this.constructorCheck(arguments);
     }
   }

@@ -9,6 +9,7 @@ const toSubSentence = function (text = "") {
   let status = false;
   const statusLog = [];
   this.gravity = false; //turn off if on. We don't need it
+  this.detectNumberedLists = false; //turn off
   const sen = this.toSentence(text);
   if (this.returnStatusPass()) {
     text = sen.value;

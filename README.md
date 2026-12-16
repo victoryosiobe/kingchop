@@ -131,7 +131,7 @@ The object can take in multiple options.
 ```node.js
 //after importing or requiring Kingchop, and preparing your string
 
-const chopper = new Kingchop({lowercase: true, addToExceptions: ['org', 'inc', 'co'] ...});
+const chopper = new Kingchop({ lowercase: true, addToExceptions: ['org', 'inc', 'co'], ...});
 ```
 
 **_Below are the default settings, with purposes, usage, accepted values and examples:_**
@@ -142,7 +142,7 @@ const chopper = new Kingchop({lowercase: true, addToExceptions: ['org', 'inc', '
 
 **Purpose**: To change the input to lowercase text, resulting in lowercase output.
 
-**Value**: It only accepts 2 types of value, `true` or `false`. With `false`, no lowercasing is done.
+**Value**: It accepts two values, `true` or `false`. With `false`, no lowercasing is done.
 
 **Usage**:
 
@@ -150,10 +150,10 @@ const chopper = new Kingchop({lowercase: true, addToExceptions: ['org', 'inc', '
 //after importing or requiring kingchop.
 
 const string = `Do you know about KINGCHOP? And do you know what it can do?`
-const chopper = new Kingchop({lowercase: true});
+const chopper = new Kingchop({ lowercase: true });
 console.log(chopper.toSentence(string)); //[ 'do you know about kingchop?', 'and do you know what it can do?' ]
 
-const chopper2 = new Kingchop({lowercase: false});
+const chopper2 = new Kingchop({ lowercase: false });
 console.log(chopper2.toSentence(string)); //[ 'Do you know about KINGCHOP?', 'And do you know what it can do?' ]
 
 ```
@@ -170,14 +170,14 @@ console.log(chopper2.toSentence(string)); //[ 'Do you know about KINGCHOP?', 'An
 
 **More**: Do not add the delimiter to the exception, as Kingchop takes care of that. You are allowed to add arbitrary exceptions, including ones with apostrophes too. For less false rates, exceptions are case sensitive.
 
-**Value**: it only accepts a string or an array of exceptions, with `null` it's default.
+**Value**: it accepts a string or an array of exceptions, with `null` it's default.
 
 **Usage**:
 
 ```node.js
 //after importing or requiring kingchop.
 let string = `You should use inc. in place of co. in the header of that website. I'm referring to the website with the org. domain. Then you inform Dr. Jarvis, Prof. Einstein, and Mr. Telsa about the change.`;
-const chopper = new Kingchop({addExceptions: ['org', 'inc', 'co']});
+const chopper = new Kingchop({ addExceptions: ['org', 'inc', 'co'] });
 console.log(chopper.toSentence(string)); //results below
 /*[
   'You should use inc. in place of co. in the header of that website.',
@@ -198,7 +198,7 @@ console.log(chopper.toSentence(string)); //results below
 
 **More**: whatever is added to list is regarded case sensitive.
 
-**Value**: it only accepts a string or an array of exceptions, with `null`, defaults to no exceptions.
+**Value**: it accepts a string or an array of exceptions, with `null`, defaults to no exceptions.
 
 **Usage**:
 
@@ -206,7 +206,7 @@ console.log(chopper.toSentence(string)); //results below
 //after importing or requiring kingchop.
 
 let string = `You should use co. or inc. in place of org. in the header of that website. I'm referring to the website with the etc. domain. Then you inform Dr. Jarvis, Prof. Einstein, and Mr. Telsa about the change.`;
-const chopper = new Kingchop({useExceptions: ['org', 'inc', 'co']});
+const chopper = new Kingchop({ useExceptions: ['org', 'inc', 'co'] });
 console.log(chopper.toSentence(string)); // results below
 /*[
   'You should use co. or inc. in place of org. in the header of that website.',
@@ -225,7 +225,7 @@ Without gravity:
 //after importing or requiring kingchop.
 
 let string = `You should use co. or inc. in place of org. in the header of that website. I'm referring to the website with the etc. domain. Then you inform Dr. Jarvis, Prof. Einstein, and Mr. Telsa about the change.`;
-const chopper = new Kingchop({useExceptions: ['org', 'inc', 'co'], gravity: false});
+const chopper = new Kingchop({ useExceptions: ['org', 'inc', 'co'], gravity: false });
 console.log(chopper.toSentence(string)); // results below
 /*[
   'You should use co. or inc. in place of org. in the header of that website.',
@@ -250,7 +250,7 @@ This option just uses provided exceptions. **You can totally stop the use of exi
 
 **More**: This method allows for splitting within enclosers like brackets.
 
-**Value**: it only accepts 2 types of value, `true` or `false`. With `false`, kingchop becomes enclosers aware, and skips splits within. With `true`, this drops enclosers awareness and splits within them.
+**Value**: it accepts two values, `true` or `false`. With `false`, kingchop becomes enclosers aware, and skips splits within. With `true`, this drops enclosers awareness and splits within them.
 
 **Usage**:
 
@@ -258,10 +258,10 @@ This option just uses provided exceptions. **You can totally stop the use of exi
 //after importing or requiring kingchop.
 
 const string =`I feel it's harder to convert DC to AC, (through a standard inverter. Unlike AC to DC that requires diodes and capacitors) Oh well, I need a rest from these eletronics.`
-const chopper = new Kingchop({actOnEnclosers: false});
+const chopper = new Kingchop({ actOnEnclosers: false });
 console.log(chopper.toSentence(string)); //I feel it's harder to convert DC to AC, (through an standard inverter. Unlike AC to DC that requires diodes and capacitors) Oh well, I need a rest from these eletronics.
 
-const chopper2 = new Kingchop({actOnEnclosers: true});
+const chopper2 = new Kingchop({ actOnEnclosers: true });
 console.log(chopper2.toSentence(string)); //results below
 /*[
   "I feel it's harder to convert DC to AC, (through a standard inverter.",
@@ -288,17 +288,17 @@ The issue where enclosers of same characters (for start and end, like `'', "", `
 
 **Purpose**: In some solutions, splits are performed on delimiters like '!?.', so those delimiters don't make it to the results. Well, this option if `true`, leaves the delimiters in results, instead of removing them.
 
-**Value**: it only accepts 2 types of value, `true` or `false`. With `true` as default, it leaves the delimiters in the output. With `false`, removes the delimiters.
+**Value**: it accepts two values, `true` or `false`. With `true` as default, it leaves the delimiters in the output. With `false`, removes the delimiters.
 
 **Usage**:
 
 ```node.js
 //after importing or requiring Kingchop.
 const string = `You're a great progra!mmer. You don't have to feel it!!`;
-const chopper = new Kingchop({showDelimiters: false});
+const chopper = new Kingchop({ showDelimiters: false });
 console.log(chopper.toSentence(string)); //[ "You're a great progra!mmer", "You don't have to feel it" ]
 
-const chopper2 = new Kingchop({showDelimiters: true});
+const chopper2 = new Kingchop({ showDelimiters: true });
 console.log(chopper2.toSentence(string)); //[ "You're a great progra!mmer.", "You don't have to feel it!!" ]
 ```
 
@@ -336,7 +336,7 @@ He has the. domain.
 
 It corrects spaces from delimiters.
 
-**Value**: it only accepts 2 types of value, `true` or `false`. With `true` as default, Kingchop tries to correct the text. With `false`, text remains as inputed.
+**Value**: it accepts two values, `true` or `false`. With `true` as default, Kingchop tries to correct the text. With `false`, text remains as inputed.
 
 **More**: If you need to use this elsewhere, say, to correct text without Kingchop's other functions, check the [Extras](#extras) section.
 
@@ -346,11 +346,11 @@ It corrects spaces from delimiters.
 //after importing or requiring Kingchop.
 
 const string = `You're a great programmer          . You don't have to feel it     !            !`;
-const chopper = new Kingchop({correct: false});
+const chopper = new Kingchop({ correct: false });
 console.log(chopper.toSentence(string)); //["You're a great programmer          .", "You don't have to feel it     !            !"];
 
-const chopper2 = new Kingchop({correct: true});
-console.log(chopper2.toSentence(string)); //["You're a great programmer .", "You don't have to feel it!!"]
+const chopper2 = new Kingchop({ correct: true });
+console.log(chopper2.toSentence(string)); //[ "You're a great programmer.", "You don't have to feel it!!" ]
 ```
 
 ---
@@ -363,7 +363,7 @@ console.log(chopper2.toSentence(string)); //["You're a great programmer .", "You
 
 **More**: it returns the output of Kingchop in an object. It only returns 2 properties in this object: value, and status.`{value: 'is whatever was processed by Kingchop', status: true or false (if anything was done, 'true', if not, 'false')}`.
 
-**Value**: it only accepts 2 types of value, `true` or `false`. With `true`, Kingchop returns an object with 2 properties, value and status. With `false`, only processed text is returned.
+**Value**: it accepts two values, `true` or `false`. With `true`, Kingchop returns an object with 2 properties, value and status. With `false`, only processed text is returned.
 
 **Example Of Usage**:
 
@@ -371,7 +371,7 @@ console.log(chopper2.toSentence(string)); //["You're a great programmer .", "You
 //after importing or requiring kingchop.
 
 const string = `Kingchop is very fast. It can return results in an average of less than 3 milli seconds.`;
-const chopper = new Kingchop({returnStatus: true});
+const chopper = new Kingchop({ returnStatus: true });
 const refinedText = chopper.toSentence(string);
 console.log(refinedText); //results below
 /*{
@@ -390,7 +390,7 @@ console.log(refinedText.value); //results below
 
 console.log(refinedText.status); //true
 
-const chopper2 = new Kingchop({returnStatus: false});
+const chopper2 = new Kingchop({ returnStatus: false });
 console.log(chopper2.toSentence(string)); //results below
 /*[
   'Kingchop is very fast.',
@@ -420,7 +420,7 @@ Higher number = less sensitive to short sentences. Lower = more sensitive.
 
 **Note**: `gravity` becomes inert if showDelimiters is `false`, as it may alter the original structure of the text.
 
-**Value**: it only accepts 3 types of value, `true` or `false` or numbers of range > 0 to < 100.
+**Value**: it accepts three values, `true` or `false` or numbers of range > 0 to < 100.
 
 **Example of Usage**:
 
@@ -428,7 +428,7 @@ Higher number = less sensitive to short sentences. Lower = more sensitive.
 //after importing or requiring Kingchop.
 
 const string = `Okay. Okay. I understood what you said. It is just that I can't do it right now. I promise I will attend to it.`;
-const chopper = new Kingchop({gravity: false});
+const chopper = new Kingchop({ gravity: false });
 console.log(chopper.toSentence(string)); // results below
 /*['Okay.',
    'Okay.',
@@ -437,20 +437,20 @@ console.log(chopper.toSentence(string)); // results below
    'I promise I will attend to it.'
   ]
 */
-const chopper2 = new Kingchop({gravity: true});
+const chopper2 = new Kingchop({ gravity: true });
 console.log(chopper2.toSentence(string)); //results below
 /*['Okay. Okay. I understood what you said.',
   "It is just that I can't do it right now.",
   'I promise I will attend to it.']
 */
-const chopper3 = new Kingchop({gravity: 10});
+const chopper3 = new Kingchop({ gravity: 10 });
 console.log(chopper3.toSentence(string)); //results below
 /*[
   "Okay. Okay. I understood what you said. It is just that I can't do it right now.",
   'I promise I will attend to it.'
   ]
 */
-const chopper4 = new Kingchop({gravity: 99});
+const chopper4 = new Kingchop({ gravity: 99 });
 console.log(chopper4.toSentence(string)); //results below
 /*['Okay.',
    'Okay.',
@@ -460,6 +460,31 @@ console.log(chopper4.toSentence(string)); //results below
 ]
 */
 ```
+
+---
+
+### **detectNumberedLists**
+
+**Default**: `true`.
+
+**Purpose**: If you pass in a numbered list as text, this option recognizes the `.` after a leading number (at the start of the text or a paragraph) as a list marker rather than a sentence delimiter.
+
+**Value**: Accepts `true` (default) or `false`. With `true`, the delimiter after a leading number is ignored. With `false`, it is treated as a normal delimiter.
+
+**Usage**:
+
+```js
+// After importing or requiring Kingchop.
+const string = `1. Water and minerals are necessary for life itself.`;
+
+const chopper = new Kingchop({ gravity: false, detectNumberedLists: true });
+console.log(chopper.toSentence(string)); //1. Water and minerals are necessary for life itself.
+
+const chopper2 = new Kingchop({ gravity: false, detectNumberedLists: false });
+console.log(chopper2.toSentence(string)); //[ '1.', 'Water and minerals are necessary for life itself.' ]
+```
+
+**Note**: Detection applies only to the number at the start of each line or paragraph.
 
 ---
 
@@ -533,6 +558,7 @@ The following options do not apply to the `toParagraph()` method:
 - useExceptions
 - actOnEnclosers
 - showDelimiters
+- detectNumberedLists
 
 ---
 
@@ -580,6 +606,7 @@ The following options do not apply to the `toWord()` method:
 - showDelimiters
 - correct
 - gravity
+- detectNumberedLists
 
 The **showDelimiters** option which is by default `true`, causes all non-words to stay in results. Caution: If set to `false`, it removes all non-words only for the `toWord()` method, except single quotes that gives words like, don't, doesn’t..., their meaning.
 
@@ -611,6 +638,7 @@ console.log(chopper.toSubSentence(string));
 The following option do not apply to the `toSubSentence()` method:
 
 - gravity
+- detectNumberedLists
 
 ## **Error Codes**
 
@@ -623,7 +651,7 @@ Kingchop returns verbose errors when things don't go well. You get error codes, 
 ```node.js
 const Kingchop = require('kingchop');
 let string = `Kingchop demo!`;
-const chopper = new Kingchop({returnStatus: 'wrong value'});
+const chopper = new Kingchop({ returnStatus: 'wrong value' });
 console.log(chopper.toSentence(string));
 //When you run the code above. You would get this.
 

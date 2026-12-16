@@ -1,5 +1,11 @@
 **Init Log at v1.0.5.......**
 
+# 2.0.6
+
+- Added the `detectNumberedLists` option.
+- Error reporting in general revisted, especially for the `gravity` option.
+- Updated `README.md`.
+
 # 2.0.5
 
 - Fixed inconsistencies in the `showDelimiters` option affecting the `toSentence` and `toSubSentence` method.
